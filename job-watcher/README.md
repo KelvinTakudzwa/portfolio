@@ -9,16 +9,12 @@ It does **not** scrape LinkedIn, Indeed, or any site that forbids
 scraping. It only reads sources with a public API or an RSS feed meant for
 this kind of use:
 
-- [RemoteOK](https://remoteok.com/api) (JSON API)
-- [Arbeitnow](https://www.arbeitnow.com/api/job-board-api) (JSON API)
-- [WeWorkRemotely](https://weworkremotely.com/categories/remote-programming-jobs.rss) (RSS)
 - [VacancyBox](https://vacancybox.co.zw) — Zimbabwe (WordPress REST API,
   `/wp-json/wp/v2/job-listings`; not an advertised developer API, but it's
   WordPress's own public REST endpoint, unauthenticated, and `robots.txt`
   doesn't disallow it)
 - [VacancyMail](https://vacancymail.co.zw) — Zimbabwe (RSS feed, `/feed/`)
-- [Adzuna](https://developer.adzuna.com) — Australia, Canada, Germany,
-  Poland, South Africa (real developer API, free signup required; queried
+- [Adzuna](https://developer.adzuna.com) — Australia only (real developer API, free signup required; queried
   per-country against its `it-jobs` category, sorted newest-first, then
   filtered by the same title matching as every other source)
 
@@ -42,16 +38,21 @@ covers what they don't.
    to find what's actually new.
 3. New matches get sent to your Telegram chat, one message per job, capped
    at 20 per run so a keyword that's too broad doesn't flood you. Matches
-   are round-robined fairly across sources first, so a couple of
-   high-volume feeds (RemoteOK/Arbeitnow) can't crowd out the rest of the
-   cap on a busy run.
+   are round-robined fairly across sources first, so no single
+   source crowds out the rest of the cap on a busy run.
 4. The **first run ever** seeds `seen.json` with everything currently live
    and sends nothing — otherwise you'd get hit with hundreds of messages
    for jobs that have been posted for weeks.
 
-Matching is **title-only** on purpose. These feeds' tag data (RemoteOK
-especially) is unreliable — boosted listings get a generic tag spray
-unrelated to the actual role — so tags would just add noise.
+Matching is **title-only** on purpose. Feed tag data is unreliable, so tags would just add noise.
+
+**Draft applications.** When a new job fits your profile (`keywords` plus
+`draftOnlyKeywords`, minus `draftExcludeKeywords`, whole words against the
+title), the alert is followed by a draft: a short cover letter, the
+application address if the ad gives one, and an "Open in Gmail" link with
+everything filled in. Nothing is emailed automatically. Attach your CV and
+read the ad's instructions before sending. The letter text lives in
+`apply.mjs`, so update it when your CV changes.
 
 **Zimbabwe is a special case.** VacancyBox/VacancyMail postings skew toward
 sales, admin, apprenticeships, and other roles that rarely match a
@@ -103,3 +104,5 @@ npm install
 DRY_RUN=1 node watch.mjs   # logs what it would send, sends nothing
 node watch.mjs             # real run, needs TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID in env
 ```
+
+**Country scope:** only Zimbabwe (VacancyBox, VacancyMail) and Australia (Adzuna AU) are watched. Global remote boards (RemoteOK, Arbeitnow, WeWorkRemotely) and other Adzuna countries were removed because they can't be filtered by country reliably.

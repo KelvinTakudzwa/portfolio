@@ -28,6 +28,36 @@
     "graduate engineer",
     "graduate software"
   ],
+  "draftOnlyKeywords": [
+    "it",
+    "i.t",
+    "ict",
+    "information technology",
+    "network",
+    "networks",
+    "helpdesk",
+    "help desk",
+    "systems administrator",
+    "system administrator",
+    "data analyst",
+    "database",
+    "software developer",
+    "web developer",
+    "developer",
+    "graduate trainee",
+    "graduate trainees"
+  ],
+  "draftExcludeKeywords": [
+    "lecturer",
+    "professor",
+    "senior",
+    "manager",
+    "director",
+    "head of",
+    "accounts",
+    "accounting",
+    "audit"
+  ],
   "excludeKeywords": [
     "senior staff",
     "principal engineer",

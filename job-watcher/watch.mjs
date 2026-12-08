@@ -10,6 +10,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { XMLParser } from "fast-xml-parser";
+import { findEmails, fitsProfile, formatDraft } from "./apply.mjs";
 
 const DRY_RUN = process.env.DRY_RUN === "1";
 const SEEN_PATH = new URL("./seen.json", import.meta.url);
@@ -18,38 +19,6 @@ const MAX_SEEN = 3000;
 const MAX_NOTIFY_PER_RUN = 20;
 
 // ---- sources ---------------------------------------------------------
-
-async function fetchRemoteOK() {
-  const res = await fetch("https://remoteok.com/api", {
-    headers: { "User-Agent": "job-watcher (personal use)" },
-  });
-  if (!res.ok) throw new Error(`RemoteOK HTTP ${res.status}`);
-  const data = await res.json();
-  return data
-    .filter((j) => j && j.id) // first element is a legal notice, has no id
-    .map((j) => ({
-      id: `remoteok:${j.id}`,
-      title: j.position,
-      company: j.company,
-      url: j.url || j.apply_url,
-      tags: j.tags || [],
-      source: "RemoteOK",
-    }));
-}
-
-async function fetchArbeitnow() {
-  const res = await fetch("https://www.arbeitnow.com/api/job-board-api");
-  if (!res.ok) throw new Error(`Arbeitnow HTTP ${res.status}`);
-  const { data } = await res.json();
-  return (data || []).map((j) => ({
-    id: `arbeitnow:${j.slug}`,
-    title: j.title,
-    company: j.company_name,
-    url: j.url,
-    tags: [...(j.tags || []), ...(j.job_types || [])],
-    source: "Arbeitnow",
-  }));
-}
 
 // WordPress REST API (WP Job Manager plugin) — a real structured JSON
 // endpoint, not HTML scraping. robots.txt allows it. Cloudflare blocks
@@ -63,13 +32,14 @@ async function fetchVacancyBox() {
   if (!res.ok) throw new Error(`VacancyBox HTTP ${res.status}`);
   const data = await res.json();
   return data
-    .filter((j) => j && j._filled !== 1)
+    .filter((j) => j && Number(j.meta?._filled) !== 1)
     .map((j) => ({
       id: `vacancybox:${j.id}`,
       title: decodeHtmlEntities(j.title?.rendered),
-      company: j._company_name || "",
+      company: decodeHtmlEntities(j.meta?._company_name),
       url: j.link,
-      tags: [j._job_location].filter(Boolean),
+      description: j.content?.rendered || "",
+      tags: [j.meta?._job_location].filter(Boolean),
       source: "VacancyBox",
     }));
 }
@@ -105,13 +75,7 @@ async function fetchVacancyMail() {
 // title matching (below) do the real precision filtering — same approach
 // as every other source. Needs ADZUNA_APP_ID / ADZUNA_APP_KEY (free at
 // developer.adzuna.com) as env vars / GitHub Actions secrets.
-const ADZUNA_COUNTRIES = [
-  { code: "au", label: "AU" },
-  { code: "ca", label: "CA" },
-  { code: "de", label: "DE" },
-  { code: "pl", label: "PL" },
-  { code: "za", label: "ZA" },
-];
+const ADZUNA_COUNTRIES = [{ code: "au", label: "AU" }];
 
 async function fetchAdzunaCountry(code, label, appId, appKey) {
   const url = new URL(`https://api.adzuna.com/v1/api/jobs/${code}/search/1`);
@@ -159,39 +123,14 @@ async function fetchAdzuna() {
   return jobs;
 }
 
-async function fetchWeWorkRemotely() {
-  const res = await fetch(
-    "https://weworkremotely.com/categories/remote-programming-jobs.rss"
-  );
-  if (!res.ok) throw new Error(`WeWorkRemotely HTTP ${res.status}`);
-  const xml = await res.text();
-  const parser = new XMLParser({ ignoreAttributes: false });
-  const parsed = parser.parse(xml);
-  const items = parsed?.rss?.channel?.item || [];
-  const list = Array.isArray(items) ? items : [items];
-  return list
-    .filter((it) => it && it.title)
-    .map((it) => ({
-      id: `wwr:${it.guid?.["#text"] || it.guid || it.link}`,
-      title: String(it.title),
-      company: String(it.title).split(":")[0] || "",
-      url: it.link,
-      tags: [it.category].filter(Boolean).map(String),
-      source: "WeWorkRemotely",
-    }));
-}
-
 const SOURCES = [
-  { name: "RemoteOK", fn: fetchRemoteOK },
-  { name: "Arbeitnow", fn: fetchArbeitnow },
-  { name: "WeWorkRemotely", fn: fetchWeWorkRemotely },
   { name: "VacancyBox", fn: fetchVacancyBox },
   { name: "VacancyMail", fn: fetchVacancyMail },
   { name: "Adzuna", fn: fetchAdzuna },
 ];
 
 // Zimbabwe is the priority market, not one equally-weighted source among
-// nine others — used both to dedupe cross-posted Zim listings below and
+// several — used both to dedupe cross-posted Zim listings below and
 // to give Zim matches an uncapped, guaranteed slot in main()'s notify step.
 const ZIM_SOURCES = new Set(["VacancyBox", "VacancyMail"]);
 
@@ -237,7 +176,7 @@ function loadKeywords() {
   return readFile(KEYWORDS_PATH, "utf-8").then(JSON.parse);
 }
 
-// Match on title only. Tags from these feeds (RemoteOK especially) are
+// Match on title only. Tags from job feeds are
 // unreliable — boosted/sponsored listings get a generic tag spray
 // ("exec, design, marketing, sales...") unrelated to the actual role,
 // which turns tag-based matching into noise. Titles are what a human
@@ -297,7 +236,7 @@ async function saveSeen(ids, bootstrapped) {
 
 // ---- telegram ------------------------------------------------------------
 
-async function sendTelegram(text) {
+async function sendTelegram(text, { preview = true, retries = 2 } = {}) {
   if (DRY_RUN) {
     console.log("[DRY_RUN] would send:\n" + text + "\n---");
     return;
@@ -316,9 +255,16 @@ async function sendTelegram(text) {
       chat_id: chatId,
       text,
       parse_mode: "HTML",
-      disable_web_page_preview: false,
+      disable_web_page_preview: !preview,
     }),
   });
+  // Drafts double the message count, so wait out Telegram's rate limit
+  // rather than failing the run (which would re-send everything next time).
+  if (res.status === 429 && retries > 0) {
+    const wait = (await res.json()).parameters?.retry_after || 5;
+    await new Promise((r) => setTimeout(r, wait * 1000));
+    return sendTelegram(text, { preview, retries: retries - 1 });
+  }
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`Telegram send failed: ${res.status} ${body}`);
@@ -341,10 +287,26 @@ function escapeHtml(s) {
     .replace(/>/g, "&gt;");
 }
 
+// A failed draft is logged and skipped: the alert has already gone out.
+async function sendDraft(job) {
+  try {
+    const emails = await findEmails(job).catch((err) => {
+      console.error(`Email lookup failed for ${job.url}:`, err.message);
+      return [];
+    });
+    await sendTelegram(formatDraft(job, emails), { preview: false });
+  } catch (err) {
+    console.error(`Draft failed for ${job.url}:`, err.message);
+  }
+}
+
 // ---- main ------------------------------------------------------------
 
 async function main() {
-  const { keywords, excludeKeywords } = await loadKeywords();
+  const { keywords, excludeKeywords, draftOnlyKeywords = [], draftExcludeKeywords = [] } =
+    await loadKeywords();
+  const draftKeywords = [...keywords, ...draftOnlyKeywords];
+  const draftExcludes = [...excludeKeywords, ...draftExcludeKeywords];
 
   const results = await Promise.allSettled(SOURCES.map((s) => s.fn()));
   const allJobs = [];
@@ -401,16 +363,16 @@ async function main() {
   );
 
   // Zimbabwe jobs are the priority, not an equal-weighted source among
-  // nine others: send every new Zim match uncapped, then fill whatever
-  // cap room is left with a fair round-robin across the international
-  // sources (RemoteOK/Arbeitnow/WeWorkRemotely/Adzuna-per-country) so none
-  // of those crowds out the rest on a busy run.
+  // several: send every new Zim match uncapped, then fill whatever
+  // cap room is left with a round-robin across the remaining
+  // sources (Adzuna AU).
   const zimMatches = newMatches.filter((j) => ZIM_SOURCES.has(j.source));
   const otherMatches = newMatches.filter((j) => !ZIM_SOURCES.has(j.source));
   const otherSlots = Math.max(0, MAX_NOTIFY_PER_RUN - zimMatches.length);
   const toSend = [...zimMatches, ...interleaveBySource(otherMatches).slice(0, otherSlots)];
   for (const job of toSend) {
     await sendTelegram(formatJob(job));
+    if (fitsProfile(job, draftKeywords, draftExcludes)) await sendDraft(job);
   }
   if (newMatches.length > toSend.length) {
     await sendTelegram(
