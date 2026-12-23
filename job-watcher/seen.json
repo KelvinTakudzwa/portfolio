@@ -1,11 +1,7 @@
 {
   "bootstrapped": true,
-  "updatedAt": "2026-12-23T13:42:35.409Z",
+  "updatedAt": "2026-12-23T20:39:34.986Z",
   "ids": [
-    "arbeitnow:store-manager-amsterdam-491223",
-    "arbeitnow:senior-software-engineer-agentic-search-web-rendering-chromium-444127",
-    "arbeitnow:senior-product-manager-vertical-search-amsterdam-12686",
-    "arbeitnow:senior-product-manager-search-infrastructure-amsterdam-284590",
     "arbeitnow:staff-software-engineer-devex-amsterdam-158280",
     "arbeitnow:senior-software-engineer-devex-amsterdam-79526",
     "arbeitnow:senior-security-engineer-detection-response-amsterdam-19049",
@@ -3001,6 +2997,10 @@
     "vacancymail:https://vacancymail.co.zw/jobs/cashier-70686/",
     "vacancymail:https://vacancymail.co.zw/jobs/inspector-location-harare-and-bulawayo-70685/",
     "vacancymail:https://vacancymail.co.zw/jobs/sergeant-rider-location-gweru-and-bulawayo-70682/",
-    "vacancymail:https://vacancymail.co.zw/jobs/visual-merchandiser-70681/"
+    "vacancymail:https://vacancymail.co.zw/jobs/visual-merchandiser-70681/",
+    "vacancymail:https://vacancymail.co.zw/jobs/cards-and-payments-specialist-70691/",
+    "vacancymail:https://vacancymail.co.zw/jobs/head-microfinance-70690/",
+    "vacancymail:https://vacancymail.co.zw/jobs/head-omnichannel-physical-70689/",
+    "vacancymail:https://vacancymail.co.zw/jobs/head-banking-operations-70688/"
   ]
 }
