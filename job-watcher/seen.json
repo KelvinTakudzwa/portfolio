@@ -1,13 +1,7 @@
 {
   "bootstrapped": true,
-  "updatedAt": "2026-12-24T01:26:31.266Z",
+  "updatedAt": "2026-12-24T10:15:44.744Z",
   "ids": [
-    "arbeitnow:staff-software-engineer-devex-amsterdam-158280",
-    "arbeitnow:senior-software-engineer-devex-amsterdam-79526",
-    "arbeitnow:senior-security-engineer-detection-response-amsterdam-19049",
-    "arbeitnow:senior-global-operations-associate-amsterdam-142005",
-    "arbeitnow:windows-devops-engineer-schiphol-rijk-182602",
-    "arbeitnow:windows-devops-engineer-best-north-brabant-33237",
     "arbeitnow:windows-devops-engineer-rotterdam-392694",
     "arbeitnow:windows-devops-automation-engineer-schiphol-rijk-350501",
     "arbeitnow:tech-lead-rotterdam-2337",
@@ -3001,6 +2995,12 @@
     "vacancymail:https://vacancymail.co.zw/jobs/cards-and-payments-specialist-70691/",
     "vacancymail:https://vacancymail.co.zw/jobs/head-microfinance-70690/",
     "vacancymail:https://vacancymail.co.zw/jobs/head-omnichannel-physical-70689/",
-    "vacancymail:https://vacancymail.co.zw/jobs/head-banking-operations-70688/"
+    "vacancymail:https://vacancymail.co.zw/jobs/head-banking-operations-70688/",
+    "vacancybox:48669",
+    "vacancybox:48668",
+    "vacancybox:48667",
+    "vacancybox:48663",
+    "vacancybox:48664",
+    "vacancybox:48662"
   ]
 }
