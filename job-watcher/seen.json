@@ -1,12 +1,7 @@
 {
   "bootstrapped": true,
-  "updatedAt": "2026-12-24T10:15:44.744Z",
+  "updatedAt": "2026-12-24T18:42:44.567Z",
   "ids": [
-    "arbeitnow:windows-devops-engineer-rotterdam-392694",
-    "arbeitnow:windows-devops-automation-engineer-schiphol-rijk-350501",
-    "arbeitnow:tech-lead-rotterdam-2337",
-    "arbeitnow:tech-lead-eindhoven-best-north-brabant-29298",
-    "arbeitnow:tech-lead-amsterdam-schiphol-rijk-393799",
     "arbeitnow:software-engineer-python-backend-schiphol-rijk-315200",
     "arbeitnow:senior-platform-engineer-kubernetes-schiphol-rijk-242830",
     "arbeitnow:senior-network-engineer-mission-critical-infrastructure-rotterdam-294529",
@@ -3001,6 +2996,11 @@
     "vacancybox:48667",
     "vacancybox:48663",
     "vacancybox:48664",
-    "vacancybox:48662"
+    "vacancybox:48662",
+    "vacancymail:https://vacancymail.co.zw/jobs/mandarin-chinese-english-teacher-re-advert-70696/",
+    "vacancymail:https://vacancymail.co.zw/jobs/matron-70695/",
+    "vacancymail:https://vacancymail.co.zw/jobs/grade-4-to-7-teachermale-house-parent-70694/",
+    "vacancymail:https://vacancymail.co.zw/jobs/1-ticgrade-1-3-teacher-70693/",
+    "vacancymail:https://vacancymail.co.zw/jobs/pharmacist-70692/"
   ]
 }
