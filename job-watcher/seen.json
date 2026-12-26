@@ -1,8 +1,7 @@
 {
   "bootstrapped": true,
-  "updatedAt": "2026-12-26T09:52:24.393Z",
+  "updatedAt": "2026-12-26T17:39:42.565Z",
   "ids": [
-    "vacancybox:48182",
     "vacancybox:48181",
     "vacancybox:48180",
     "vacancybox:48179",
@@ -3001,6 +3000,7 @@
     "vacancybox:48679",
     "vacancybox:48678",
     "vacancybox:48677",
-    "vacancybox:48676"
+    "vacancybox:48676",
+    "vacancybox:48707"
   ]
 }
