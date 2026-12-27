@@ -1,14 +1,7 @@
 {
   "bootstrapped": true,
-  "updatedAt": "2026-12-27T05:39:41.674Z",
+  "updatedAt": "2026-12-27T13:09:39.403Z",
   "ids": [
-    "vacancybox:48181",
-    "vacancybox:48180",
-    "vacancybox:48179",
-    "vacancybox:48178",
-    "vacancybox:48177",
-    "vacancybox:48176",
-    "vacancybox:48175",
     "vacancybox:48170",
     "vacancybox:48165",
     "vacancybox:48164",
@@ -3001,6 +2994,13 @@
     "vacancybox:48678",
     "vacancybox:48677",
     "vacancybox:48676",
-    "vacancybox:48707"
+    "vacancybox:48707",
+    "vacancybox:48721",
+    "vacancybox:48720",
+    "vacancybox:48719",
+    "vacancybox:48718",
+    "vacancybox:48717",
+    "vacancybox:48716",
+    "vacancybox:48715"
   ]
 }
