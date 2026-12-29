@@ -1,16 +1,7 @@
 {
   "bootstrapped": true,
-  "updatedAt": "2026-12-29T07:00:51.465Z",
+  "updatedAt": "2026-12-29T17:14:06.319Z",
   "ids": [
-    "remoteok:1138445",
-    "remoteok:1138443",
-    "remoteok:1138442",
-    "remoteok:1138441",
-    "remoteok:1138440",
-    "remoteok:1138439",
-    "remoteok:1138438",
-    "remoteok:1138437",
-    "remoteok:1138436",
     "remoteok:1138435",
     "remoteok:1138434",
     "remoteok:1138433",
@@ -3001,6 +2992,15 @@
     "vacancybox:48745",
     "vacancybox:48744",
     "vacancybox:48743",
-    "vacancybox:48742"
+    "vacancybox:48742",
+    "vacancybox:48766",
+    "vacancymail:https://vacancymail.co.zw/jobs/educational-representative-70720/",
+    "vacancymail:https://vacancymail.co.zw/jobs/chef-70719/",
+    "vacancymail:https://vacancymail.co.zw/jobs/executive-assistant-70718/",
+    "vacancymail:https://vacancymail.co.zw/jobs/industrial-attachment-opportunity-motor-mechanics-automobile-electrics-70717/",
+    "vacancymail:https://vacancymail.co.zw/jobs/public-relations-officer-70716/",
+    "vacancymail:https://vacancymail.co.zw/jobs/property-caretaker-based-in-bindura-70715/",
+    "vacancymail:https://vacancymail.co.zw/jobs/loan-officer-marketing-agent-70714/",
+    "vacancymail:https://vacancymail.co.zw/jobs/accountants-x2-70711/"
   ]
 }
